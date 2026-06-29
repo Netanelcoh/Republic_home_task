@@ -3,10 +3,12 @@ import { v4 as uuidv4 } from 'uuid';
 import { createToken, revokeToken } from './auth';
 import { applyUpdate, getSnapshot, OrderBookSnapshot } from './orderbook';
 
-const WS_URL = 'wss://gw-client-api-ws.uat.inx.co';
-const MARKET = 'BTC-USD';
-const DEPTH = 20;
-const RECONNECT_DELAY_MS = 3000;
+const WS_URL = process.env.INX_WS_URL ?? 'wss://gw-client-api-ws.uat.inx.co';
+export const MARKET = 'BTC-USD';
+export const DEPTH = 20;
+
+const RECONNECT_DELAY_BASE_MS = 3000;
+const RECONNECT_DELAY_MAX_MS = 60000;
 
 type UpdateListener = (snapshot: OrderBookSnapshot) => void;
 
@@ -25,12 +27,14 @@ function broadcast(): void {
 
 let ws: WebSocket | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnectAttempt = 0;
 
 export async function startClient(): Promise<void> {
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
   }
+
   let token: string;
   try {
     await revokeToken();
@@ -49,17 +53,13 @@ export async function startClient(): Promise<void> {
     },
   });
 
-
   ws.on('open', () => {
+    reconnectAttempt = 0;
     console.log('[INX] Connected. Subscribing to', MARKET, 'order book...');
     ws!.send(
       JSON.stringify({
         event: 'orderBook/subscribeOrderBook',
-        data: {
-          marketName: MARKET,
-          depth: DEPTH,
-          clientRequestId: uuidv4(),
-        },
+        data: { marketName: MARKET, depth: DEPTH, clientRequestId: uuidv4() },
       })
     );
   });
@@ -82,7 +82,6 @@ export async function startClient(): Promise<void> {
     const data = parsed as Record<string, unknown>;
 
     if (data.event === 'ORDER_BOOK') {
-      console.log(data);
       const buy = data.buy as Array<{ price: number; amount: number }> | undefined;
       const sell = data.sell as Array<{ price: number; amount: number }> | undefined;
       if (buy) applyUpdate('buy', buy);
@@ -101,6 +100,21 @@ export async function startClient(): Promise<void> {
   });
 }
 
+export function stopClient(): void {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  if (ws) {
+    ws.removeAllListeners();
+    ws.close();
+    ws = null;
+  }
+}
+
 function scheduleReconnect(): void {
-  reconnectTimer = setTimeout(() => startClient(), RECONNECT_DELAY_MS);
+  const delay = Math.min(RECONNECT_DELAY_BASE_MS * 2 ** reconnectAttempt, RECONNECT_DELAY_MAX_MS);
+  reconnectAttempt++;
+  console.log(`[INX] Reconnecting in ${delay}ms (attempt ${reconnectAttempt})...`);
+  reconnectTimer = setTimeout(() => startClient(), delay);
 }
