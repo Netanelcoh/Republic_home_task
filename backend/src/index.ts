@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import path from 'path';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { startClient, stopClient, onUpdate, DEPTH } from './inxClient';
@@ -32,6 +33,12 @@ app.get('/api/orderbook/stream', (req: Request, res: Response) => {
 });
 
 app.use('/api/orderbook/stats', statsRouter);
+
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
 
 const server = app.listen(PORT, () => {
   console.log(`[server] Listening on http://localhost:${PORT}`);
