@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Level } from '../hooks/useOrderBook';
 import './OrderBookSide.css';
 
@@ -7,10 +8,11 @@ interface Props {
 }
 
 function fmt(n: number, decimals = 2): string {
-  return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const [int, dec] = n.toFixed(decimals).split('.');
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (dec ? '.' + dec : '');
 }
 
-export default function OrderBookSide({ levels, side }: Props) {
+const OrderBookSide = memo(function OrderBookSide({ levels, side }: Props) {
   return (
     <div className={`ob-side ob-side--${side}`}>
       <div className="ob-side__header">
@@ -29,4 +31,6 @@ export default function OrderBookSide({ levels, side }: Props) {
       </div>
     </div>
   );
-}
+});
+
+export default OrderBookSide;

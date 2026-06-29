@@ -17,6 +17,8 @@ export function useOrderBook() {
   const [data, setData] = useState<OrderBookData>({ bids: [], asks: [] });
   const [connected, setConnected] = useState(false);
   const esRef = useRef<EventSource | null>(null);
+  const pendingRef = useRef<OrderBookData | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const es = new EventSource('/api/orderbook/stream');
@@ -26,10 +28,17 @@ export function useOrderBook() {
 
     es.onmessage = (e) => {
       const raw: OrderBookData = JSON.parse(e.data);
-      setData({
+      pendingRef.current = {
         bids: raw.bids.slice(0, DISPLAY_LEVELS),
         asks: raw.asks.slice(0, DISPLAY_LEVELS),
-      });
+      };
+
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(() => {
+          if (pendingRef.current) setData(pendingRef.current);
+          rafRef.current = null;
+        });
+      }
     };
 
     es.onerror = () => setConnected(false);
@@ -37,6 +46,7 @@ export function useOrderBook() {
     return () => {
       es.close();
       esRef.current = null;
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 

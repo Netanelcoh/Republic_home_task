@@ -35,6 +35,7 @@
 
 .ob-row__price {
   font-weight: 600;
+  transition: color 0.15s ease;
 }
 
 .ob-row__price--bid {
@@ -51,21 +52,3 @@
   text-align: right;
 }
 
-/* Flash animation when amount changes */
-@keyframes flash-bid {
-  0% { background-color: rgba(38, 198, 122, 0.25); }
-  100% { background-color: transparent; }
-}
-
-@keyframes flash-ask {
-  0% { background-color: rgba(239, 83, 80, 0.25); }
-  100% { background-color: transparent; }
-}
-
-.ob-side--bid .ob-row {
-  animation: flash-bid 0.4s ease-out;
-}
-
-.ob-side--ask .ob-row {
-  animation: flash-ask 0.4s ease-out;
-}
