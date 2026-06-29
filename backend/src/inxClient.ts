@@ -26,18 +26,18 @@ function broadcast(): void {
 let ws: WebSocket | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
-export async function startClient(apiKeyId: string, apiSecret: string): Promise<void> {
+export async function startClient(): Promise<void> {
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
   }
   let token: string;
   try {
-    await revokeToken(apiKeyId, apiSecret);
-    token = await createToken(apiKeyId, apiSecret);
+    await revokeToken();
+    token = await createToken();
   } catch (err) {
     console.error('[INX] Auth failed:', err);
-    scheduleReconnect(apiKeyId, apiSecret);
+    scheduleReconnect();
     return;
   }
 
@@ -45,7 +45,7 @@ export async function startClient(apiKeyId: string, apiSecret: string): Promise<
   ws = new WebSocket(WS_URL, {
     headers: {
       authorization: token,
-      apiKey: apiKeyId,
+      apiKey: process.env.API_KEY_ID,
     },
   });
 
@@ -97,10 +97,10 @@ export async function startClient(apiKeyId: string, apiSecret: string): Promise<
 
   ws.on('close', (code, reason) => {
     console.warn(`[INX] WebSocket closed (${code}): ${reason.toString()}. Reconnecting...`);
-    scheduleReconnect(apiKeyId, apiSecret);
+    scheduleReconnect();
   });
 }
 
-function scheduleReconnect(apiKeyId: string, apiSecret: string): void {
-  reconnectTimer = setTimeout(() => startClient(apiKeyId, apiSecret), RECONNECT_DELAY_MS);
+function scheduleReconnect(): void {
+  reconnectTimer = setTimeout(() => startClient(), RECONNECT_DELAY_MS);
 }

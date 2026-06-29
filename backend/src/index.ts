@@ -6,10 +6,7 @@ import { getSnapshot } from './orderbook';
 import statsRouter from './routes/stats';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
-const API_KEY_ID = process.env.API_KEY_ID ?? '';
-const API_SECRET = process.env.API_SECRET ?? '';
-
-if (!API_KEY_ID || !API_SECRET) {
+if (!process.env.API_KEY_ID || !process.env.API_SECRET) {
   console.error('Missing API_KEY_ID or API_SECRET in environment. Copy .env.example to .env and fill in your credentials.');
   process.exit(1);
 }
@@ -40,5 +37,5 @@ app.use('/api/orderbook/stats', statsRouter);
 
 app.listen(PORT, () => {
   console.log(`[server] Listening on http://localhost:${PORT}`);
-  startClient(API_KEY_ID, API_SECRET);
+  startClient();
 });
