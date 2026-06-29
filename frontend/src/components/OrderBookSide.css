@@ -1,0 +1,71 @@
+.ob-side {
+  flex: 1;
+  min-width: 0;
+  font-family: 'JetBrains Mono', 'Fira Mono', 'Courier New', monospace;
+  font-size: 13px;
+}
+
+.ob-side__header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 6px 12px;
+  color: #888;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.ob-side__rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.ob-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 4px 12px;
+  border-bottom: 1px solid #1a1a1a;
+  transition: background-color 0.15s ease;
+}
+
+.ob-row:hover {
+  background-color: #1e1e1e;
+}
+
+.ob-row__price {
+  font-weight: 600;
+}
+
+.ob-row__price--bid {
+  color: #26c67a;
+}
+
+.ob-row__price--ask {
+  color: #ef5350;
+}
+
+.ob-row__amount,
+.ob-row__total {
+  color: #ccc;
+  text-align: right;
+}
+
+/* Flash animation when amount changes */
+@keyframes flash-bid {
+  0% { background-color: rgba(38, 198, 122, 0.25); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flash-ask {
+  0% { background-color: rgba(239, 83, 80, 0.25); }
+  100% { background-color: transparent; }
+}
+
+.ob-side--bid .ob-row {
+  animation: flash-bid 0.4s ease-out;
+}
+
+.ob-side--ask .ob-row {
+  animation: flash-ask 0.4s ease-out;
+}
