@@ -16,7 +16,7 @@ async function post(url: string, headers: Record<string, string | number>): Prom
   const res = await fetch(url, { method: 'POST', headers: headers as Record<string, string> });
   const body = await res.text();
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${body}`);
-  return JSON.parse(body);
+  return body ? JSON.parse(body) : null;
 }
 
 export async function createToken(): Promise<string> {
